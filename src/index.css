@@ -1,0 +1,88 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;700&display=swap');
+
+:root {
+  color-scheme: dark;
+  --bg: #06080f;
+  --surface: rgba(14, 18, 29, 0.9);
+  --border: rgba(215, 223, 240, 0.16);
+  --text: #d0d7e4;
+  --text-strong: #fbfdff;
+  --muted: #97a4b8;
+  --accent: #ff8a5b;
+  --accent-strong: #ff5f6d;
+  --focus: rgba(92, 188, 255, 0.68);
+  --field-bg: rgba(255, 255, 255, 0.05);
+  --error: #ff9a9a;
+  --error-bg: rgba(255, 94, 94, 0.12);
+  --info: #b7d8ff;
+  --info-bg: rgba(87, 144, 255, 0.14);
+  --shadow-soft:
+    0 26px 70px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  font-family: 'Space Grotesk', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background:
+    radial-gradient(circle at top left, rgba(255, 138, 91, 0.2), transparent 32%),
+    radial-gradient(circle at top right, rgba(255, 95, 109, 0.1), transparent 28%),
+    radial-gradient(circle at bottom right, rgba(92, 188, 255, 0.2), transparent 30%),
+    var(--bg);
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 20%),
+    var(--bg);
+}
+
+body,
+button,
+select {
+  font: inherit;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font-family: 'Fraunces', 'Georgia', 'Times New Roman', serif;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 4vw, 4.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  max-width: 12ch;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+select {
+  color: inherit;
+}
+
+#root {
+  min-height: 100vh;
+}
