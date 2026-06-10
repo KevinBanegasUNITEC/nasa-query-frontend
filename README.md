@@ -1,99 +1,105 @@
-# React + TypeScript + Vite
+ 
+# NASA Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Lightweight React + TypeScript frontend scaffolded with Vite used to serve a NASA-themed UI. This repo provides development, production build, Docker image, and Kubernetes manifests to run the app in-cluster.
 
-Currently, two official plugins are available:
+**Tech stack**: React 19, TypeScript, Vite, ESLint, Nginx (production).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Quick links**
+- Source: [src](src/)
+- Dev server: `npm run dev`
+- Build: `npm run build`
+- Dockerfile: [Dockerfile](Dockerfile)
+- K8s manifests: [k8s/frontend-deployment.yaml](k8s/frontend-deployment.yaml) and [k8s/frontend-service.yaml](k8s/frontend-service.yaml)
 
-## React Compiler
+## Prerequisites
+- Node.js 20+ and npm (or use a Node 20 Docker image)
+- Docker (for image creation)
+- kubectl (if deploying to Kubernetes)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Install
 
-## Expanding the ESLint configuration
+Install dependencies:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm ci
 ```
 
-## Deployment Logs
+## Development
 
-The app does not show runtime logs in the UI.
+Run the Vite dev server (HMR enabled):
 
-When you deploy or preview the app, check the terminal running the frontend for Vite output and the terminal running the API for request logs and failures.
+```bash
+npm run dev
+```
 
-- `npm run dev` shows local frontend startup and proxy activity
-- `npm run preview` shows production preview startup output
-- The backend terminal on `http://localhost:3000` should show the API request traffic
+Notes:
+- The Vite dev server proxies `/exoplanets` to `http://localhost:3000` (see `vite.config.ts`). Ensure the backend API is running at that address when developing locally.
 
-The frontend is configured to proxy `/exoplanets/*` requests to `http://localhost:3000` during local development, so browser requests should reach the API without changing the app URL.
+## Scripts
+- `npm run dev` — start development server
+- `npm run build` — runs `tsc -b` then `vite build` and produces `dist/`
+- `npm run preview` — serve a production build locally via `vite preview`
+- `npm run lint` — run ESLint across the repo
 
-## API Routing
+## Production Docker image
 
-The frontend always uses same-origin API paths, and the production Nginx image forwards `/exoplanets/*` requests to the backend service in-cluster.
-
-Build the image normally:
+Build the multi-stage Docker image (the repository already contains a multi-stage `Dockerfile`):
 
 ```bash
 docker build -t nasa-thing-frontend:latest .
 ```
 
-The Nginx proxy target is `http://backend-svc:3000`, so the browser can keep calling `/exoplanets/*` without hardcoding localhost or a cluster DNS name.
+Run the image locally:
 
-The Docker image now uses a multi-stage build and serves `dist/` with nginx on port `80`.
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+docker run --rm -p 8080:80 nasa-thing-frontend:latest
+# then open http://localhost:8080
 ```
+
+The image serves the `dist/` contents with Nginx on port `80`.
+
+## Kubernetes
+
+Two simple manifests are included under `k8s/`:
+- [k8s/frontend-deployment.yaml](k8s/frontend-deployment.yaml) — Deployment using image `nasa-thing-frontend:v2`
+- [k8s/frontend-service.yaml](k8s/frontend-service.yaml) — NodePort service exposing port `30081`
+
+Deploy to a cluster (adjust image tag or push to your registry first):
+
+```bash
+# build and push the image (example registry and tag)
+docker build -t myregistry.example.com/nasa-thing-frontend:v2 .
+docker push myregistry.example.com/nasa-thing-frontend:v2
+
+# apply manifests (ensure image references are updated if necessary)
+kubectl apply -f k8s/frontend-deployment.yaml
+kubectl apply -f k8s/frontend-service.yaml
+```
+
+## Proxy / API integration
+
+During development the app proxies `/exoplanets` to `http://localhost:3000`. In production the Nginx configuration included in this repo expects an in-cluster backend reachable at `http://backend-svc:3000` (see `nginx.conf`). Keep API paths same-origin from the browser.
+
+## Project structure
+
+- `src/` — application source
+- `public/` — static assets
+- `Dockerfile` — multi-stage build serving `dist/` with Nginx
+- `k8s/` — Kubernetes manifests
+
+## Contributing
+
+Open an issue or submit a PR. Keep changes focused and add short testing steps.
+
+## Notes
+
+- There is no LICENSE file in this repository. Add one if you intend to open-source the project.
+- If you add type-aware ESLint rules, update `tsconfig.app.json` and `tsconfig.node.json` parserOptions accordingly.
+
+---
+
+If you want, I can also:
+- add a `Makefile` with common commands
+- add a GitHub Actions workflow for building and publishing the Docker image
+- update `k8s/frontend-deployment.yaml` to read image tags from a parameterized manifest
